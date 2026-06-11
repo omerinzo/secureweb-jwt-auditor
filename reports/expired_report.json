@@ -1,0 +1,39 @@
+{
+    "summary": {
+        "algorithm": "HS256",
+        "parsed": true,
+        "risk_score": 10,
+        "brute_forced_secret": null,
+        "findings_counts": {
+            "critical": 0,
+            "high": 0,
+            "medium": 1,
+            "low": 0
+        },
+        "header": {
+            "alg": "HS256",
+            "typ": "JWT"
+        },
+        "payload": {
+            "user_id": 1003,
+            "username": "expired_user",
+            "exp": 1420070400
+        }
+    },
+    "findings": {
+        "critical": [],
+        "high": [],
+        "medium": [
+            {
+                "title": "Token is Expired",
+                "desc": "The token expired at timestamp 1420070400 (which was 361134378 seconds ago).\nTR: Token 1420070400 zaman damgasında geçerliliğini yitirmiş (361134378 saniye önce).",
+                "details": {
+                    "exp": 1420070400,
+                    "now": 1781204778
+                },
+                "remediation": "Deny authentication requests using this token. Prompt user to login again."
+            }
+        ],
+        "low": []
+    }
+}

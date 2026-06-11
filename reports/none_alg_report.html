@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JWT Security Audit Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: #151c2c;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --accent: #6366f1;
+            --risk-color: #f59e0b;
+            --risk-bg: rgba(245, 158, 11, 0.1);
+            --border: #243049;
+            
+            --critical: #ef4444;
+            --high: #f97316;
+            --medium: #eab308;
+            --low: #3b82f6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #6366f1, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .student-info {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            text-align: right;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 1.5rem;
+        }
+
+        .risk-gauge-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .risk-gauge {
+            position: relative;
+            width: 180px;
+            height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: var(--risk-bg);
+            border: 8px solid var(--border);
+            margin: 1rem 0;
+        }
+
+        .risk-value {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--risk-color);
+        }
+
+        .risk-label {
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 1.1rem;
+            color: var(--risk-color);
+        }
+
+        .jwt-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .json-block {
+            background-color: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            font-family: monospace;
+            white-space: pre-wrap;
+            color: #38bdf8;
+            font-size: 0.9rem;
+        }
+
+        .json-header {
+            font-weight: bold;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+            font-size: 0.85rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.2rem;
+            margin-top: 2rem;
+        }
+
+        .badge {
+            padding: 0.2rem 0.6rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .badge-critical { background-color: rgba(239, 68, 68, 0.1); color: var(--critical); border: 1px solid var(--critical); }
+        .badge-high { background-color: rgba(249, 115, 22, 0.1); color: var(--high); border: 1px solid var(--high); }
+        .badge-medium { background-color: rgba(234, 179, 8, 0.1); color: var(--medium); border: 1px solid var(--medium); }
+        .badge-low { background-color: rgba(59, 130, 246, 0.1); color: var(--low); border: 1px solid var(--low); }
+
+        .finding-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-left: 6px solid var(--border);
+            border-radius: 0.5rem;
+            padding: 1.2rem;
+            margin-bottom: 1rem;
+        }
+
+        .finding-card.critical { border-left-color: var(--critical); }
+        .finding-card.high { border-left-color: var(--high); }
+        .finding-card.medium { border-left-color: var(--medium); }
+        .finding-card.low { border-left-color: var(--low); }
+
+        .finding-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.5rem;
+        }
+
+        .finding-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .finding-desc {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .finding-remediation {
+            background-color: rgba(99, 102, 241, 0.05);
+            border: 1px dashed rgba(99, 102, 241, 0.3);
+            border-radius: 0.4rem;
+            padding: 0.8rem;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <h1>JWT Security Report</h1>
+                <p style="color: var(--text-muted)">BGT208 Secure Web Development Final Project</p>
+            </div>
+            <div class="student-info">
+                <p><strong>Öğrenci:</strong> Ömer Yiğit Sürücü</p>
+                <p><strong>No:</strong> 2420191034</p>
+                <p><strong>Danışman:</strong> Keyvan Arasteh</p>
+            </div>
+        </header>
+
+        <div class="dashboard-grid">
+            <div class="card risk-gauge-card">
+                <h3>Vulnerability Risk Score</h3>
+                <div class="risk-gauge">
+                    <span class="risk-value">60</span>
+                </div>
+                <div class="risk-label">
+                    MEDIUM RISK
+                </div>
+            </div>
+
+            <div class="card jwt-layout">
+                <h3>Token Decoded Layout</h3>
+                <div>
+                    <div class="json-header">HEADER (ALGORITHM & TOKEN TYPE)</div>
+                    <div class="json-block">{
+  "alg": "none",
+  "typ": "JWT"
+}</div>
+                </div>
+                <div>
+                    <div class="json-header">PAYLOAD (DATA CLAIMS)</div>
+                    <div class="json-block">{
+  "user_id": 1001,
+  "username": "admin",
+  "role": "admin"
+}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-title">
+            <h2>Security Findings (2)</h2>
+        </div>
+        
+            <div class="finding-card critical">
+                <div class="finding-header">
+                    <span class="finding-title">Algorithm 'none' Vulnerability Allowed</span>
+                    <span class="badge badge-critical">KRİTİK</span>
+                </div>
+                <div class="finding-desc">The token uses the 'none' algorithm which disables signature validation. An attacker can modify the payload and bypass authentication entirely.
+TR: Token imza doğrulamasını devre dışı bırakan 'none' algoritmasını kullanıyor. Bir saldırgan payload'ı değiştirip kimlik doğrulamayı tamamen atlatabilir.</div>
+                <div class="finding-remediation">
+                    <strong>Öneri:</strong> Configure your JWT decoder middleware to reject tokens specifying 'none' or case-insensitive variants in the header, and enforce strict signature verification.
+                </div>
+            </div>
+            
+            <div class="finding-card high">
+                <div class="finding-header">
+                    <span class="finding-title">Missing Expiration Claim (exp)</span>
+                    <span class="badge badge-high">YÜKSEK</span>
+                </div>
+                <div class="finding-desc">The token does not specify an expiration time ('exp'). It remains valid indefinitely, allowing stolen tokens to be used forever.
+TR: Tokenda son kullanma tarihi ('exp') bulunmuyor. Süresiz olarak geçerli kalır, çalınan tokenların sonsuza kadar kullanılmasına yol açar.</div>
+                <div class="finding-remediation">
+                    <strong>Öneri:</strong> Ensure every generated token contains a short-lived 'exp' claim (e.g., 15 minutes to 1 hour).
+                </div>
+            </div>
+            
+    </div>
+</body>
+</html>
+        

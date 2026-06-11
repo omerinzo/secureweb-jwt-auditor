@@ -1,0 +1,43 @@
+{
+    "summary": {
+        "algorithm": "HS256",
+        "parsed": true,
+        "risk_score": 25,
+        "brute_forced_secret": null,
+        "findings_counts": {
+            "critical": 0,
+            "high": 1,
+            "medium": 0,
+            "low": 0
+        },
+        "header": {
+            "alg": "HS256",
+            "typ": "JWT"
+        },
+        "payload": {
+            "user_id": 1004,
+            "username": "db_admin",
+            "password": "SuperSecurePassword123!",
+            "db_connection": "postgresql://admin:password@localhost:5432/db",
+            "exp": 2000000000
+        }
+    },
+    "findings": {
+        "critical": [],
+        "high": [
+            {
+                "title": "Sensitive Information Leak in Payload",
+                "desc": "The token payload leaks confidential data: password: 'SuperSecurePassword123!', password: 'SuperSecurePassword123!'. Anyone can read base64 payloads without the signing key.\nTR: Token payload'ı gizli verileri ifşa ediyor: password: 'SuperSecurePassword123!', password: 'SuperSecurePassword123!'. Herkes imza anahtarı olmadan base64 verilerini okuyabilir.",
+                "details": {
+                    "leaked_keys": [
+                        "password: 'SuperSecurePassword123!'",
+                        "password: 'SuperSecurePassword123!'"
+                    ]
+                },
+                "remediation": "Do not store passwords, hashes, keys, or private user details inside JWT. Store them on the server and use simple session/user identifiers instead."
+            }
+        ],
+        "medium": [],
+        "low": []
+    }
+}

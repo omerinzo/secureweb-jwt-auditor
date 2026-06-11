@@ -1,0 +1,54 @@
+{
+    "summary": {
+        "algorithm": "none",
+        "parsed": true,
+        "risk_score": 60,
+        "brute_forced_secret": null,
+        "findings_counts": {
+            "critical": 1,
+            "high": 1,
+            "medium": 0,
+            "low": 0
+        },
+        "header": {
+            "alg": "none",
+            "typ": "JWT"
+        },
+        "payload": {
+            "user_id": 1001,
+            "username": "admin",
+            "role": "admin"
+        }
+    },
+    "findings": {
+        "critical": [
+            {
+                "title": "Algorithm 'none' Vulnerability Allowed",
+                "desc": "The token uses the 'none' algorithm which disables signature validation. An attacker can modify the payload and bypass authentication entirely.\nTR: Token imza doğrulamasını devre dışı bırakan 'none' algoritmasını kullanıyor. Bir saldırgan payload'ı değiştirip kimlik doğrulamayı tamamen atlatabilir.",
+                "details": {
+                    "header": {
+                        "alg": "none",
+                        "typ": "JWT"
+                    }
+                },
+                "remediation": "Configure your JWT decoder middleware to reject tokens specifying 'none' or case-insensitive variants in the header, and enforce strict signature verification."
+            }
+        ],
+        "high": [
+            {
+                "title": "Missing Expiration Claim (exp)",
+                "desc": "The token does not specify an expiration time ('exp'). It remains valid indefinitely, allowing stolen tokens to be used forever.\nTR: Tokenda son kullanma tarihi ('exp') bulunmuyor. Süresiz olarak geçerli kalır, çalınan tokenların sonsuza kadar kullanılmasına yol açar.",
+                "details": {
+                    "payload": {
+                        "user_id": 1001,
+                        "username": "admin",
+                        "role": "admin"
+                    }
+                },
+                "remediation": "Ensure every generated token contains a short-lived 'exp' claim (e.g., 15 minutes to 1 hour)."
+            }
+        ],
+        "medium": [],
+        "low": []
+    }
+}
